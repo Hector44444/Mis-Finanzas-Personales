@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi panel de finanzas</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3b2c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanzas">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#5843d8"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Finanzas">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);--bg:#f4f7f5;--card:#fff;--tx:#0f2a1f;--mu:#62766b;--bd:#e2eae5;--br:#12a150;--dk:#0b3b2c;--li:#c6f432;--bad:#d64545;--warn:#e0a21b;--in:#f1f5f2}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1511;--card:#14211a;--tx:#e8f2ec;--mu:#92a89b;--bd:#24372d;--br:#2fcf78;--dk:#0b3b2c;--li:#c6f432;--bad:#f06c6c;--warn:#f0bd4a;--in:#1a2b22}}
@@ -65,10 +65,10 @@ header .seg{background:rgba(255,255,255,.14);margin:0}header .seg button{color:#
 #ed td input{background:var(--card);border:2px solid #7fa790;font-weight:700;font-size:14px;color:var(--tx)}#ed td input.nm{width:170px;text-align:left}
 #ed td.neg,#ed .neg{font-weight:800}
 #ed td input.nc{width:18px;height:18px;vertical-align:middle;accent-color:var(--br);margin-right:4px}
-#auth{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}</style></head><body>
-<div id="auth"><div class="md" style="text-align:center"><h3>💶 Mi panel de finanzas</h3><p id="am">Entra con tu cuenta para sincronizar móvil y PC.</p><label>Usuario<input id="ae" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label><label>Contraseña<input id="ap" type="password" autocomplete="current-password"></label><div class="tools" style="justify-content:center"><button class="btn" id="ain">Entrar</button><button class="btn g" id="acr">Crear cuenta</button></div><button class="x" id="aloc" style="color:var(--mu)">Usar solo en este dispositivo</button></div></div>
-<header><div class="row"><div><h1>Mi panel de finanzas</h1><small id="sub"></small> <small id="cs"></small></div>
-<div class="hr"><div class="seg" id="vm"><button data-md="acum">Acumulado</button><button data-md="mes">Solo el mes</button></div><label><small>Año </small><select id="yr"></select></label><label><small>Mes </small><select id="mes"></select></label></div></div></header>
+#auth{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}</style><link rel="stylesheet" href="design.css"></head><body>
+<div id="auth"><div class="md" style="text-align:center"><h3>Mis finanzas</h3><p id="am">Entra con tu cuenta para sincronizar móvil y PC.</p><label>Usuario<input id="ae" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label><label>Contraseña<input id="ap" type="password" autocomplete="current-password"></label><div class="tools" style="justify-content:center"><button class="btn" id="ain">Entrar</button><button class="btn g" id="acr">Crear cuenta</button></div><button class="x" id="aloc" style="color:var(--mu)">Usar solo en este dispositivo</button></div></div>
+<header><div class="row"><div><h1>Mis finanzas</h1><small id="sub"></small> <small id="cs"></small></div>
+<button class="btn" id="quickOpen">＋ Gasto rápido</button><div class="hr"><div class="seg" id="vm"><button data-md="acum">Acumulado</button><button data-md="mes">Solo el mes</button></div><label><small>Año </small><select id="yr"></select></label><label><small>Mes </small><select id="mes"></select></label></div></div></header>
 <main>
 <section class="v on" id="v-res"><div class="grid k" id="kp"></div>
 <div class="grid c2"><div class="card"><h3>Ingresos, gastos y ahorro por mes</h3><canvas id="c1"></canvas></div>
@@ -96,8 +96,8 @@ header .seg{background:rgba(255,255,255,.14);margin:0}header .seg button{color:#
 <div class="tools"><button class="btn" id="dadd">Añadir</button><button class="btn g" id="dfx">+ Gastos fijos del mes elegido</button>
 <label>Ver: <select id="dfm" style="background:var(--in);color:var(--tx)"></select></label></div><div id="dtot"></div></div>
 <div class="card sc" style="margin-top:12px"><div id="dtb"></div></div></section>
-</main>
-<nav><button data-v="res" class="on"><em>◉</em>Resumen</button><button data-v="ana"><em>▤</em>Análisis</button><button data-v="pat"><em>◈</em>Patrimonio</button><button data-v="dat"><em>✎</em>Datos</button><button data-v="dia"><em>☰</em>Diario</button></nav>
+</main><dialog id="quick" aria-labelledby="quickTitle"><form id="qform"><div class="qhead"><h2 id="quickTitle">Gasto rápido</h2><button type="button" id="quickClose" aria-label="Cerrar">×</button></div><label>Importe (€)<input id="qa" inputmode="decimal" placeholder="0,00" pattern="[0-9]+([.,][0-9]{1,2})?" required></label><label>Categoría<select id="qc" required></select></label><details><summary>Más detalles</summary><label>Fecha<input id="qdate" type="date" required></label><label>Subcategoría<select id="qs"></select></label><label>Nota<input id="qnote" maxlength="160"></label></details><button class="btn">Guardar gasto</button></form><details class="install"><summary>Añadir a mi iPhone</summary><p>En Atajos, pulsa +, añade la acción «Abrir URLs» y pega la dirección de este enlace (mantenlo pulsado para copiarlo). Llama al atajo «Anotar gasto». Puedes ejecutarlo con Siri o añadirlo a la pantalla de inicio.</p><a id="captureLink">Enlace al gasto rápido</a></details></dialog>
+<nav aria-label="Secciones"><span class="brand">◈ Mis finanzas</span><button data-v="res" class="on"><em aria-hidden="true">⌂</em>Resumen</button><button data-v="ana"><em aria-hidden="true">▥</em>Análisis</button><button data-v="pat"><em aria-hidden="true">◈</em>Patrimonio</button><button data-v="dat"><em aria-hidden="true">▦</em>Datos</button><button data-v="dia"><em aria-hidden="true">≡</em>Diario</button></nav>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
 const D={"mes": 0, "modo": "acum", "dm": "p", "dmes": "a", "metaA": 0, "metaI": 0, "need": [], "needSub": [], "closed": [], "ppto": {"ingreso": {"Ingresos": {"Salario": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}, "ahorro": {"Ahorro": {"Ahorro": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}, "inversion": {"Inversión": {"Inversión": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}, "gasto": {"Vivienda": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Alimentación": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Transporte": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Servicios": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Impuestos": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Personales": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Salud y deporte": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Ocio": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Educación": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "Gastos varios": {"Otros": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}}, "mov": [], "act": [], "pas": []};D.mes=new Date().getMonth();
@@ -121,8 +121,8 @@ function buildR(){RL={};S.mov.forEach(x=>{if(!x.f.startsWith(String(S.y)))return
 const rs=(t,c,s)=>RL[t+"|"+c+"|"+s]||Z();
 const cat=(t,c,k)=>MS.map((_,m)=>Object.keys(grp(t,c)).reduce((a,s)=>a+(k=="r"?rs(t,c,s)[m]:+pa(t,c,s)[m]||0),0));
 const tipo=(t,k)=>{const cs=gc(t),r=Z();cs.forEach(c=>cat(t,c,k).forEach((v,i)=>r[i]+=v));return r};
-let ch={};function mk(id,cfg){if(ch[id])ch[id].destroy();Chart.defaults.color=cu("--mu");Chart.defaults.font.family="inherit";ch[id]=new Chart($(id),cfg)}
-const pal=["#12a150","#0b3b2c","#c6f432","#2fcf78","#7fd6a4","#e0a21b","#d64545","#5b8def","#9b7ede","#8aa397","#f08a5d","#3aa6b9"];
+let ch={};function mk(id,cfg){if(!window.Chart){$(id).replaceChildren(document.createTextNode("Gráfico sin conexión"));$(id).setAttribute("aria-label","Gráfico sin conexión");return}if(ch[id])ch[id].destroy();Chart.defaults.color=cu("--mu");Chart.defaults.font.family="inherit";ch[id]=new Chart($(id),cfg)}
+const pal=["#5944df","#9c8bf2","#33ad91","#2fcf78","#7fd6a4","#e0a21b","#d64545","#5b8def","#9b7ede","#8aa397","#f08a5d","#3aa6b9"];
 const kpi=(l,v,sub,st)=>`<div class="card kpi ${st||""}"><span><i></i>${l}</span><b>${v}</b><span>${sub||""}</span></div>`;
 const per=(a,m)=>S.modo=="mes"?a[m]:up(a,m);
 function calc(){const m=+S.mes,I=tipo("ingreso","r"),Gr=tipo("gasto","r"),Gp=tipo("gasto","p"),A=tipo("ahorro","r"),V=tipo("inversion","r"),n=S.modo=="mes"?1:m+1;
@@ -211,8 +211,9 @@ if(d.md){S.modo=d.md;save();render()}
 if(t.closest("#sd")&&d.dm){S.dm=d.dm;save();datos()}
 if(t.id=="dopen"||t.id=="dclose"){S.closed=t.id=="dopen"?[]:["ingreso","ahorro","inversion"].flatMap(x=>gc(x).map(c=>x+"|"+c)).concat(gcats().map(c=>"gasto|"+c));save();datos()}
 const nb=t.closest("nav button");if(nb){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==nb));document.querySelectorAll(".v").forEach(x=>x.classList.toggle("on",x.id=="v-"+nb.dataset.v));render()}});
+function addMovement(t,c,s,i,f,note){const g=grp(t,c),k=Object.keys(g).find(x=>nk(x)==nk(s))||s;ensure(t,c,k);S.mov.push({id:Date.now(),f,t,c,s:k,o:note,i});save();}
 $("dadd").onclick=()=>{const t=$("dt").value,c=$("dc").value,s=cln($("ds").value),i=+$("di").value,f=$("df").value;if(!c||!s||!i||!f)return say("Completa fecha, categoría, subcategoría e importe");
-const g=grp(t,c),k=Object.keys(g).find(x=>nk(x)==nk(s))||s;ensure(t,c,k);S.mov.push({id:Date.now(),f,t,c,s:k,o:$("do").value,i});save();$("di").value="";$("do").value="";$("ds").value="";render()};
+addMovement(t,c,s,i,f,$("do").value);$("di").value="";$("do").value="";$("ds").value="";render()};
 $("dfx").onclick=()=>{const m=+S.mes;[["Vivienda","Gastos Casa"],["Transporte","Prestamo Ateca"],["Personales","Prestamo Iphone"]].forEach(([c,s],n)=>{const v=(S.ppto.gasto[c]||{})[s]?pa("gasto",c,s):0;if(v&&v[m]&&!S.mov.some(x=>x.t=="gasto"&&x.c==c&&x.s==s&&x.f.startsWith(String(S.y))&&mi(x.f)==m))S.mov.push({id:Date.now()+n,f:`${S.y}-${String(m+1).padStart(2,"0")}-01`,t:"gasto",c,s,o:"Gasto fijo",i:v[m]})});save();render()};
 $("addc").onclick=()=>modal("Nueva categoría","",[{l:"Tipo",o:[["gasto","Gasto"],["ingreso","Ingreso"],["ahorro","Ahorro"],["inversion","Inversión"]],v:"gasto"},{l:"Nombre"}],v=>{const t=v[0],n=cln(v[1]),o=t=="gasto"?S.ppto.gasto:S.ppto[t];if(!n||o[n]){say("Escribe un nombre que no exista ya");return false}o[n]={General:Z()};save();render()});
 $("rst").onclick=()=>modal("Empezar de cero","Se borrarán TODOS tus datos (también en la nube) y volverás a una plantilla vacía.",[],()=>{S=clone(D);mig();save();render()},"Vaciar todo");
@@ -224,7 +225,7 @@ $("dcp").onclick=()=>{const y=S.y-1;modal("Copiar presupuesto","Se copiará todo
 $("mes").innerHTML=MF.map((x,i)=>`<option value="${i}">${x}</option>`).join("");$("mes").value=S.mes;$("mes").onchange=e=>{S.mes=+e.target.value;save();render()};
 render();
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
-<script type="module">
+<script src="quick.js"></script><script type="module">
 const $=id=>document.getElementById(id),cs=$("cs"),au=$("auth"),msg=$("am"),log=s=>cs.textContent=s;
 $("aloc").onclick=()=>{au.style.display="none"};
 try{const {firebaseConfig}=await import("./firebase-config.js?v="+Date.now());
