@@ -65,7 +65,7 @@ header .seg{background:rgba(255,255,255,.14);margin:0}header .seg button{color:#
 #ed td input{background:var(--card);border:2px solid #7fa790;font-weight:700;font-size:14px;color:var(--tx)}#ed td input.nm{width:170px;text-align:left}
 #ed td.neg,#ed .neg{font-weight:800}
 #ed td input.nc{width:18px;height:18px;vertical-align:middle;accent-color:var(--br);margin-right:4px}
-#auth{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}</style><link rel="stylesheet" href="design.css?v=avisos1"></head><body>
+#auth{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}</style><link rel="stylesheet" href="design.css?v=anual2"></head><body>
 <div id="auth"><div class="md" style="text-align:center"><h3>El oráculo financiero By Héctor</h3><p id="am">Entra con tu cuenta para sincronizar móvil y PC.</p><label>Usuario<input id="ae" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"></label><label>Contraseña<input id="ap" type="password" autocomplete="current-password"></label><div class="tools" style="justify-content:center"><button class="btn" id="ain">Entrar</button><button class="btn g" id="acr">Crear cuenta</button></div><button class="x" id="aloc" style="color:var(--mu)">Usar solo en este dispositivo</button></div></div>
 <header><div class="row"><div class="welcome"><span class="avatar" id="portrait" hidden></span><div><h1>El oráculo financiero By Héctor</h1><small id="sub"></small> <small id="cs"></small></div></div>
 <button class="btn" id="quickOpen">＋ Gasto rápido</button><div class="hr"><div class="seg" id="vm"><button data-md="acum">Acumulado</button><button data-md="mes">Solo el mes</button></div><label><small>Año </small><select id="yr"></select></label><label><small>Mes </small><select id="mes"></select></label></div></div></header>
@@ -296,7 +296,7 @@ $("psave").onclick=()=>{S.person=$("person").value;S.hair=$("hair").value;S.prof
 $("fixedSetup").onclick=configureFixed;
 render();
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
-<script src="cuentas.js?v=avisos1"></script><script src="integracion.js"></script><script src="quick.js?v=casa5"></script><script type="module">
+<script src="cuentas.js?v=anual2"></script><script src="integracion.js"></script><script src="quick.js?v=casa5"></script><script type="module">
 const $=id=>document.getElementById(id),cs=$("cs"),au=$("auth"),msg=$("am"),log=s=>cs.textContent=s;
 $("aloc").onclick=()=>{au.style.display="none"};
 try{const {firebaseConfig}=await import("./firebase-config.js?v="+Date.now());

@@ -30,10 +30,27 @@ function bankMark(b){
  const img=/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(b.logo||"")?`<img alt="" src="${b.logo}">`:htmlText(b.name.slice(0,2).toUpperCase());
  return `<span class="bankMark" style="border-color:${color}">${img}</span>`;
 }
+let showHouseYear=false;
+function priority(row){return ({Anual:0,Trimestral:1,Mensual:2})[row.frequency]??3}
+function chargeOrder(a,b){return priority(a)-priority(b)||(a.date||"").localeCompare(b.date||"")||a.name.localeCompare(b.name,"es")}
+function rankedBanks(banks,charges){
+ const ranks=new Map();for(const r of charges)ranks.set(r.bank,Math.min(ranks.get(r.bank)??4,priority(r)));
+ return [...banks].sort((a,b)=>(ranks.get(a.id)??4)-(ranks.get(b.id)??4)||a.name.localeCompare(b.name,"es"))
+}
+function yearPanel(book,year){
+ const tiles=MF.map((name,i)=>{
+ const period=year+"-"+String(i+1).padStart(2,"0"),rows=book.entries.filter(r=>r.date?.startsWith(period)).sort(chargeOrder);
+ return `<button class="monthTile ${rows.length?"hasCharges":""}" data-admin="openMonth" data-id="${period}"><strong>${name}</strong><b>${eur(amountOf(rows))}</b>${rows.map(r=>`<span>${htmlText(r.name)} · ${eur(r.amount)}</span>`).join("")||"<small>Sin cargos</small>"}</button>`
+ });return `<div class="yearTiles">${tiles.join("")}</div>`
+}
 function drawAdmin(view){
  const book=bookFor(view),period=adminPeriods[view]||currentPeriod(),year=period.slice(0,4);
- const house=view==="house",monthRows=book.entries.filter(x=>x.date?.startsWith(period)).sort((a,b)=>a.date.localeCompare(b.date));
+ const house=view==="house",monthRows=book.entries.filter(x=>x.date?.startsWith(period)).sort(chargeOrder);
  const month=Number(period.slice(5));
+ if(house&&showHouseYear){
+ $("v-house").innerHTML=`<h2>Histórico anual · ${year}</h2><div class="tools">${adminButton("← Año anterior","prevYear")}${adminButton("Año siguiente →","nextYear")}${adminButton("Volver al mes","year")}</div>${yearPanel(book,year)}`;return
+ }
+ const due=house?monthRows:book.entries.filter(r=>dueIn(r,month));
  let body='';
  if(house){
  const annual=book.entries.filter(x=>x.date.startsWith(year));
@@ -41,17 +58,17 @@ function drawAdmin(view){
  cards([["Total del mes",amountOf(monthRows)],["Pendiente del mes",amountOf(monthRows.filter(r=>!r.paid))],["Estimado "+year,amountOf(annual)],["Pagado "+year,amountOf(annual.filter(r=>r.paid))]])+'</div>';
  }else{
  for(const group of ["Mis cargos"]){
- const rows=book.entries;
- body+=`<section class="card"><h3>${group}</h3>`+(rows.map(r=>`<article class="charge"><div><strong>${htmlText(r.name)}</strong><small>${htmlText(listName(book.banks,r.bank))} · ${htmlText(r.frequency)}${r.frequency==="Mensual"?"":" · desde "+MF[r.month-1]} · ${htmlText(r.active)}</small><small>${htmlText(r.iban||"")} ${htmlText(r.note||"")}</small></div><b>${eur(r.amount)}</b>${adminButton("Editar","entry",r.id)}</article>`).join("")||'<p class="hint">Sin domiciliaciones.</p>')+
+ const rows=[...book.entries].sort((a,b)=>Number(dueIn(b,month))-Number(dueIn(a,month))||chargeOrder(a,b));
+ body+=`<section class="card"><h3>${group}</h3>`+(rows.map(r=>`<article class="charge debitStripe" style="--stripe:${/^#[0-9a-f]{6}$/i.test(r.color)?r.color:"#7764d2"}"><div><strong>${htmlText(r.name)}</strong><small>${htmlText(listName(book.banks,r.bank))} · ${htmlText(r.frequency)}${r.frequency==="Mensual"?"":" · desde "+MF[r.month-1]} · ${htmlText(r.active)}</small><small>${htmlText(r.iban||"")} ${htmlText(r.note||"")}</small></div><b>${eur(r.amount)}</b>${adminButton("Editar","entry",r.id)}</article>`).join("")||'<p class="hint">Sin domiciliaciones.</p>')+
  cards(frequencies.map(f=>[f,amountOf(rows.filter(r=>r.frequency===f&&r.active!=="Cancelado"))]).concat([["Cargo en "+MF[month-1],amountOf(rows.filter(r=>dueIn(r,month)))]]))+'</section>';
  }
  }
- body+='<div class="card"><h3>Bancos</h3>'+book.banks.map(b=>{
+ body+='<div class="card"><h3>Bancos</h3>'+rankedBanks(book.banks,due).map(b=>{
  const rows=book.entries.filter(x=>x.bank===b.id),pending=amountOf(monthRows.filter(r=>r.bank===b.id&&!r.paid));
  return `<article class="bankItem"><div>${bankMark(b)}<strong>${htmlText(b.name)}</strong>${adminButton("Editar","bank",b.id)}</div>${house?cards([["Pendiente del mes",pending]])+monthRows.filter(r=>r.bank===b.id&&!r.paid).map(r=>`<p>${htmlText(r.date.slice(-2))} · ${htmlText(r.name)} · <b>${eur(r.amount)}</b></p>`).join(""):["Mis cargos"].map(group=>{const relevant=rows.filter(r=>r.active!=="Cancelado");return '<small>'+group+'</small>'+cards(frequencies.map(f=>[f,amountOf(relevant.filter(r=>r.frequency===f))]).concat([["Este mes",amountOf(relevant.filter(r=>dueIn(r,month)))]]))}).join("")}</article>`
  }).join("")+adminButton("Añadir banco","bank")+'</div>';
  if(house)body+='<details><summary>Categorías de recibos</summary>'+book.categories.map(c=>adminButton(c.name,"category",c.id)).join(" ")+adminButton("Añadir categoría","category")+'</details>';
- $("v-"+view).innerHTML=`<h2>${house?"Gastos de casa":"Bancos"}</h2><div class="tools"><label>Mes <input aria-label="Mes" type="month" data-period value="${period}"></label>${adminButton(house?"Añadir recibo":"Añadir domiciliación","entry")}${house?adminButton("Copiar un año","copy")+adminButton("Avisarme en el calendario","calendar"):""}</div><div class="adminCards">${body}</div>`;
+ $("v-"+view).innerHTML=`<h2>${house?"Gastos de casa":"Bancos"}</h2><div class="tools"><label>Mes <input aria-label="Mes" type="month" data-period value="${period}"></label>${adminButton(house?"Añadir recibo":"Añadir domiciliación","entry")}${house?adminButton("Copiar un año","copy")+adminButton("Histórico anual","year"):""}</div><div class="adminCards">${body}</div>`;
 }
 async function resizeLogo(file){
  const img=await createImageBitmap(file),scale=Math.min(1,96/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
@@ -71,8 +88,8 @@ function editAdmin(view,action,id){
  field("amount","Importe (€)","amount");
  if(!book.banks.length||(house&&!book.categories.length)){say("Crea primero un banco"+(house?" y una categoría":""));return}
  field("bank","Banco","select",book.banks.map(b=>[b.id,b.name]));
- if(house){field("date","Fecha de cargo","date",null,period+"-01");field("category","Categoría","select",book.categories.map(c=>[c.id,c.name]))}
- else{field("frequency","Periodicidad","select",frequencies);field("month","Mes de referencia para cargos trimestrales o anuales","select",MF.map((m,i)=>[i+1,m]));field("iban","IBAN de cargo (opcional)");field("note","Observaciones (opcional)");field("active","Estado","select",["Activo","Cancelado"])}
+ if(house){field("frequency","Periodicidad (para ordenar)","select",["Sin especificar",...frequencies]);field("date","Fecha de cargo","date",null,period+"-01");field("category","Categoría","select",book.categories.map(c=>[c.id,c.name]))}
+ else{field("color","Color de la domiciliación","color",null,"#7764d2");field("frequency","Periodicidad","select",frequencies);field("month","Mes de referencia para cargos trimestrales o anuales","select",MF.map((m,i)=>[i+1,m]));field("iban","IBAN de cargo (opcional)");field("note","Observaciones (opcional)");field("active","Estado","select",["Activo","Cancelado"])}
  }}
  const dialog=document.createElement("dialog");dialog.className="accountDialog";
  const form=document.createElement("form");dialog.append(form);
@@ -98,27 +115,15 @@ function editAdmin(view,action,id){
 }
 document.addEventListener("change",e=>{if(e.target.matches("[data-period]")&&e.target.value){const view=e.target.closest(".admin").id.slice(2);adminPeriods[view]=e.target.value;drawAdmin(view)}});
 document.addEventListener("click",e=>{const btn=e.target.closest("[data-admin]");if(!btn)return;const view=btn.closest(".admin").id.slice(2),{admin,id}=btn.dataset;
- if(admin==="calendar"){exportReminders();return}
+ if(["year","openMonth","prevYear","nextYear"].includes(admin)){
+ const p=adminPeriods.house||currentPeriod();
+ if(admin==="openMonth"){adminPeriods.house=id;showHouseYear=false}
+ else if(admin==="year")showHouseYear=!showHouseYear;
+ else adminPeriods.house=(Number(p.slice(0,4))+(admin==="nextYear"?1:-1))+p.slice(4);
+ drawAdmin("house");return
+ }
  if(admin==="paid"){const r=bookFor(view).entries.find(x=>x.id===id);r.paid=!r.paid;save();drawAdmin(view)}else editAdmin(view,admin,id)});
 function categoryColor(book,id){
  const color=book.categories.find(c=>c.id===id)?.color;
  return /^#[0-9a-f]{6}$/i.test(color)?color:"#7764d2";
-}
-function calendarText(value){return String(value).replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/[,;]/g,"\\$&")}
-function receiptCalendar(rows,book){
- const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
- const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Oraculo Financiero//Recibos//ES","CALSCALE:GREGORIAN"];
- for(const row of rows){
- const title=calendarText(row.name+" · "+eur(row.amount)),day=row.date.replaceAll("-","");
- lines.push("BEGIN:VEVENT","UID:"+calendarText(row.id)+"@oraculo-financiero","DTSTAMP:"+stamp,"DTSTART:"+day+"T090000","DURATION:PT10M","SUMMARY:"+title,"DESCRIPTION:"+calendarText("Cargo en "+listName(book.banks,row.bank)),"BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:PT0M","DESCRIPTION:"+title,"END:VALARM","END:VEVENT");
- }
- lines.push("END:VCALENDAR");
- return lines.map(line=>{let result="",width=0;for(const c of line){const bytes=new TextEncoder().encode(c).length;if(width+bytes>74){result+="\r\n ";width=1}result+=c;width+=bytes}return result}).join("\r\n")+"\r\n";
-}
-function exportReminders(){
- const book=bookFor("house"),period=adminPeriods.house||currentPeriod(),rows=book.entries.filter(r=>!r.paid&&r.date.startsWith(period));
- if(!rows.length)return say("Este mes no tiene recibos pendientes");
- const url=URL.createObjectURL(new Blob([receiptCalendar(rows,book)],{type:"text/calendar;charset=utf-8"}));
- const a=document.createElement("a");a.href=url;a.download="Avisos-recibos-"+period+".ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
- say("Abre el archivo en tu calendario y guarda los avisos de las 09:00");
 }
