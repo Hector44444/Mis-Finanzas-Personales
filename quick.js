@@ -26,7 +26,7 @@ $("qform").onsubmit=e=>{
   if(!Number.isFinite(amount)||amount<=0){$("qa").setCustomValidity("Introduce un importe mayor que cero.");$("qa").reportValidity();return}
   const category=$("qc").value, subcategory=$("qs").value;
   if(!gc("gasto").includes(category)){say("Vuelve a elegir la categoría");return}
-  addMovement("gasto",category,subcategory,amount,$("qdate").value,$("qnote").value.trim());
+  addMovement("gasto",category,subcategory,amount,$("qdate").value,$("qnote").value.trim(),$("qpay").value);
   quick.close(); $("qform").reset(); render();say("Gasto guardado en el Diario");
 };
 $("qa").oninput=()=>$("qa").setCustomValidity("");
